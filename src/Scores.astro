@@ -1,0 +1,18 @@
+---
+import { categories } from './reviews';
+
+interface Props {
+  scores: (number | null)[];
+  overall: number | null;
+  partial?: boolean[];
+}
+
+const { scores, overall, partial } = Astro.props;
+---
+
+{[...scores, overall].map((score, i) => (
+  <span class:list={['num', { total: i === categories.length }]}>
+    <span class="sr">{categories[i] ?? 'BBB'}: </span>
+    {score?.toFixed(1) ?? '–'}{partial?.[i] && <sup>*</sup>}
+  </span>
+))}

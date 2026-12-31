@@ -1,0 +1,26 @@
+{
+  "name": "bread-bath-beyond",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && node --test"
+  },
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "dependencies": {
+    "@fontsource/archivo-black": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/dm-mono": "^6.0.1",
+    "@fontsource/dm-sans": "^6.0.2",
+    "astro": "^7.5.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+time npm ci --prefer-offline --no-audit --no-fund

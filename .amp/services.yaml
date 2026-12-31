@@ -1,0 +1,8 @@
+services:
+  bbb:
+    command: npm run dev -- --host 0.0.0.0 --port "$PORT"
+    health: /
+    portal:
+      url: /
+      title: Bread, Bath & Beyond
+      description: Shows fictional visits until the first real review.
