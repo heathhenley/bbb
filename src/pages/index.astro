@@ -6,6 +6,7 @@ import '@fontsource/barlow-condensed/latin-800.css';
 import '@fontsource/archivo-black/latin-400.css';
 import '../style.css';
 import Wordmark from '../assets/wordmark.svg';
+import Photos from '../Photos.astro';
 import Scores from '../Scores.astro';
 import { categories, review } from '../reviews';
 
@@ -91,7 +92,7 @@ const currentYear = String(new Date().getUTCFullYear());
             ))}
           </div>
           <div id="restaurants">
-            {reviews.map(({name, location, website, date, bread, people, scores, overall, gap}, i) => {
+            {reviews.map(({name, location, website, date, bread, photos, people, scores, overall, gap}, i) => {
               const partial = scores.map((n, j) => n !== null && people.some(p => p.scores[j] === null));
               return (
                 <details open={i === 0} data-free={bread?.free} data-bread={scores[0]} data-bath={scores[1]}
@@ -124,6 +125,7 @@ const currentYear = String(new Date().getUTCFullYear());
                         {person.comment && <p>{person.comment}</p>}
                       </div>
                     ))}
+                    {photos.length > 0 && <Photos name={name} photos={photos} demo={demo} />}
                   </div>
                 </details>
               );
@@ -135,7 +137,10 @@ const currentYear = String(new Date().getUTCFullYear());
       )}
       <footer>
         <span><strong>BBB</strong> averages the rated categories equally. We each decide what Beyond means.</span>
-        {demo && <small>Preview · Fictional visits</small>}
+        {demo && <small>
+          Preview · Fictional visits · <a href="https://commons.wikimedia.org/wiki/File:Focaccia_with_Crumb.jpg">Focaccia with Crumb</a> by Fred Benenson,
+          resized and cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Other photos from Unsplash.
+        </small>}
       </footer>
     </main>
     <script src="../index.ts"></script>

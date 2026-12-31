@@ -10,6 +10,8 @@ Tell the agent about dinner, for example:
 
 Or follow [the entry format](examples/little-sunday.md) and [review instructions](AGENTS.md) directly. Missing ratings don't count. The BBB score averages the rated categories equally, even when only one person rated a category. Biggest disagreement averages the absolute differences where both people gave a score.
 
+Attach any photos you want included with the review. The agent saves resized WebP copies without location metadata in `reviews/photos/`. Each visit can list `photos` in display order with a `file`, a descriptive `caption`, and an optional short `label` for the thumbnail. Only the latest visit's photos appear, and visits without photos have no drawer.
+
 ## Run locally
 
 Use Node 24.12 or newer and `npm ci`. `npm run dev` shows the fictional `examples/` when `reviews/` is empty. Adding the first real restaurant replaces the demo automatically.

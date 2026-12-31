@@ -25,6 +25,17 @@ test('each category has equal weight, but only shared ratings contribute to disa
   assert.equal(result.people[1].overall, 7.75);
 });
 
+test('photos belong only to the latest visit, in the order provided', () => {
+  const photos = [
+    { file: 'sourdough.webp', label: 'Bread', caption: 'The crust' },
+    { file: 'dining-room.webp', caption: 'Our table' },
+  ];
+  const withPhotos = { ...visit, photos };
+  assert.deepEqual(review({ ...place, visits: [withPhotos] }).photos, photos);
+  const revisit = { ...visit, date: '2026-12-01' };
+  assert.deepEqual(review({ ...place, visits: [revisit, withPhotos] }).photos, []);
+});
+
 test('only the newest visit counts, even when it has no bread or shared ratings', () => {
   const latest = {
     date: '2027-01-01', bread: null,

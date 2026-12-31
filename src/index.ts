@@ -30,7 +30,7 @@ if (index) {
   const list = document.querySelector('#restaurants')!;
   const buttons = index.querySelectorAll<HTMLButtonElement>('[data-sort]');
   // Keep the static, newest-first order for restoring the index and breaking ties.
-  const recent = [...list.querySelectorAll('details')];
+  const recent = [...list.querySelectorAll<HTMLDetailsElement>(':scope > details')];
 
   const update = () => {
     const key = select.value.replace(/^low-/, '');

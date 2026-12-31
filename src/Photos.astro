@@ -1,0 +1,174 @@
+---
+import { Image } from 'astro:assets';
+import type { review } from './reviews';
+
+interface Props {
+  name: string;
+  photos: ReturnType<typeof review>['photos'];
+  demo: boolean;
+}
+
+const { name, photos, demo } = Astro.props;
+const files = import.meta.env.DEV && demo
+  ? import.meta.glob<ImageMetadata>('../examples/photos/*.webp', { eager: true, import: 'default' })
+  : import.meta.glob<ImageMetadata>('../reviews/photos/*.webp', { eager: true, import: 'default' });
+const album = photos.map(({ file, label, caption }) => {
+  const path = `../${demo ? 'examples' : 'reviews'}/photos/${file}`;
+  const image = files[path];
+  if (!image) throw new Error(`Missing photo for ${name}: ${path}`);
+  return { image, label, caption };
+});
+---
+<details class="photos">
+  <summary>
+    <span class="stack">
+      {album.slice(0, 3).map(({ image }) => <Image src={image} width={64} height={58} alt="" />)}
+    </span>
+    {album.length === 1 ? '1 photo' : `${album.length} photos`}
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6" /></svg>
+  </summary>
+  <div class="gallery">
+    {album.map(({ image, label, caption }) => (
+      <a href={image.src}>
+        <Image src={image} width={Math.min(image.width, 640)} alt={caption} />
+        {label && <span>{label}</span>}
+      </a>
+    ))}
+  </div>
+  <dialog aria-label={`${name} photos`}>
+    <div class="viewerTop">
+      <strong>{name}</strong>
+      <button aria-label="Close photo" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg></button>
+    </div>
+    <img alt="" />
+    <div class="viewerBottom">
+      <button class="prev" aria-label="Previous photo" disabled={album.length === 1}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <div aria-live="polite"><strong></strong><small></small></div>
+      <button class="next" aria-label="Next photo" disabled={album.length === 1}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
+  </dialog>
+</details>
+
+<script>
+  for (const drawer of document.querySelectorAll('.photos')) {
+    const links = drawer.querySelectorAll('a');
+    const dialog = drawer.querySelector('dialog')!;
+    const image = dialog.querySelector('img')!;
+    let current = 0;
+
+    function show(index: number) {
+      current = (index + links.length) % links.length;
+      const link = links[current];
+      image.src = link.href;
+      image.alt = link.querySelector('img')!.alt;
+      dialog.querySelector('.viewerBottom strong')!.textContent = image.alt;
+      dialog.querySelector('small')!.textContent = `${current + 1} / ${links.length}`;
+    }
+
+    links.forEach((link, index) => {
+      link.onclick = event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        show(index);
+        dialog.showModal();
+      };
+    });
+    dialog.querySelector<HTMLButtonElement>('.viewerTop button')!.onclick = () => dialog.close();
+    dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+    dialog.querySelector<HTMLButtonElement>('.prev')!.onclick = () => show(current - 1);
+    dialog.querySelector<HTMLButtonElement>('.next')!.onclick = () => show(current + 1);
+    dialog.onkeydown = event => {
+      if (event.key === 'ArrowRight') show(current + 1);
+      if (event.key === 'ArrowLeft') show(current - 1);
+    };
+    let startX: number | undefined;
+    image.ontouchstart = event => {
+      startX = event.touches.length === 1 ? event.touches[0].clientX : undefined;
+    };
+    image.ontouchend = event => {
+      if (startX === undefined) return;
+      const delta = event.changedTouches[0].clientX - startX;
+      if (Math.abs(delta) > 40) show(current - Math.sign(delta));
+    };
+  }
+</script>
+
+<style>
+  .photos { margin: 0 20px; border-top: 1px solid #d5e0f5; }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 49px;
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { text-decoration: underline; }
+  svg { stroke: currentColor; stroke-width: 2; fill: none; width: 15px; }
+  .photos[open] summary svg { transform: rotate(180deg); }
+  .stack { display: flex; padding: 0 3px 0 1px; }
+  .stack img {
+    width: 32px;
+    height: 29px;
+    border: 2px solid white;
+    box-shadow: 0 1px 3px #162d5650;
+    border-radius: 4px;
+    transform: rotate(-6deg);
+  }
+  .stack img + img { margin-left: -16px; transform: rotate(5deg); }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+  .gallery a { position: relative; aspect-ratio: 1.7; border-radius: 5px; overflow: hidden; }
+  .gallery a:only-child { grid-column: span 2; max-height: 260px; }
+  .gallery img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+  .gallery a:hover img { filter: brightness(1.12); }
+  .gallery span {
+    position: absolute;
+    inset: auto 0 0;
+    background: linear-gradient(transparent, #000b);
+    color: white;
+    padding: 30px 10px 6px;
+    font: 800 18px/1.2 var(--display);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    text-shadow: 0 1px 4px #0007;
+  }
+  dialog {
+    color: white;
+    background: #091932;
+    border: none;
+    padding: 0;
+    border-radius: 12px;
+    width: min(96vw, 750px);
+    max-width: 96vw;
+    max-height: 94dvh;
+    box-shadow: 0 14px 90px #030f2650;
+    overflow-wrap: anywhere;
+  }
+  dialog::backdrop { background: #03112cdf; }
+  :global(body:has(dialog[open])) { overflow: hidden; }
+  dialog img { display: block; width: 100%; height: min(118vw, 66dvh, 620px, 94dvh - 130px); object-fit: contain; background: #040d1d; touch-action: pan-y pinch-zoom; }
+  dialog button { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 50%; }
+  dialog button:disabled { visibility: hidden; }
+  dialog button:hover { background: #263f69; }
+  dialog svg { width: 23px; }
+  .viewerTop, .viewerBottom { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .viewerTop { padding: 4px 10px 4px 18px; font-size: 18px; }
+  .viewerBottom { padding: 9px 10px; text-align: center; font-size: 15px; }
+  .viewerBottom small { display: block; color: #becfe7; font: 13px/1.6 var(--mono); }
+  @media (max-width: 740px) {
+    .photos { margin-inline: 7px; }
+    summary { font-size: 13px; }
+    .gallery { gap: 6px; }
+    .gallery a { aspect-ratio: .88; }
+    .gallery a:only-child { grid-column: 1/-1; aspect-ratio: 1.7; }
+    .gallery span { font-size: 15px; padding: 26px 7px 4px; }
+  }
+</style>

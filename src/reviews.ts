@@ -14,6 +14,11 @@ const rating = z.strictObject({
 const visit = z.strictObject({
   date: z.iso.date(),
   bread: z.strictObject({ type: text, free: z.boolean() }).nullable(),
+  photos: z.array(z.strictObject({
+    file: z.string().regex(/^[\w-]+\.webp$/),
+    label: text.optional(),
+    caption: text,
+  })).default([]),
   Heath: rating,
   Maddy: rating,
 }).refine(v => v.bread || (v.Heath.Bread === null && v.Maddy.Bread === null), {
@@ -46,7 +51,7 @@ export function review(data: unknown) {
     return a === null || b === null ? null : Math.abs(a - b);
   }));
   return {
-    name, location, website, date: latest.date, bread: latest.bread,
+    name, location, website, date: latest.date, bread: latest.bread, photos: latest.photos,
     people, scores, overall: mean(scores), gap,
   };
 }

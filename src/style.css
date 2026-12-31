@@ -123,7 +123,7 @@ select { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px;
 .head .selected svg { display: block; }
 .head .ascending svg { transform: rotate(180deg); }
 .first { padding-left: 20px; }
-details { border-bottom: 1px solid var(--line); }
+#restaurants > details { border-bottom: 1px solid var(--line); }
 .entry { min-height: 81px; padding-block: 13px; cursor: pointer; list-style: none; }
 .entry::-webkit-details-marker { display: none; }
 .entry:hover, details[open] .entry { background: #f4f7fe; }
