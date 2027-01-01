@@ -1,6 +1,6 @@
 # Bread, Bath & Beyond
 
-Heath and Maddy's restaurant index. Astro builds one static page from the latest visit in each `reviews/*.md` file. The browser handles sorting and filtering.
+Heath and Maddy's restaurant index. Astro builds the static index from the latest visit in each `reviews/*.md` file. The browser handles sorting and filtering.
 
 ## Add a review
 
