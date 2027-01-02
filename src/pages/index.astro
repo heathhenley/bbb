@@ -92,10 +92,10 @@ const currentYear = String(new Date().getUTCFullYear());
             ))}
           </div>
           <div id="restaurants">
-            {reviews.map(({name, location, website, date, bread, photos, people, scores, overall, gap}, i) => {
+            {reviews.map(({name, location, website, date, bread, photos, people, scores, overall, gap}) => {
               const partial = scores.map((n, j) => n !== null && people.some(p => p.scores[j] === null));
               return (
-                <details open={i === 0} data-free={bread?.free} data-bread={scores[0]} data-bath={scores[1]}
+                <details data-free={bread?.free} data-bread={scores[0]} data-bath={scores[1]}
                   data-beyond={scores[2]} data-bbb={overall} data-gap={gap}>
                   <summary class="entry grid">
                     <span class="place first">
